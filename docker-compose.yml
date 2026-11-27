@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: orm-platform-db
+    environment:
+      POSTGRES_DB: orm_platform
+      POSTGRES_USER: ormplatform
+      POSTGRES_PASSWORD: ormplatform_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - orm_platform_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ormplatform -d orm_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  orm_platform_data:
