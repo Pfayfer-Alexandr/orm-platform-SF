@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface QuizRepository extends JpaRepository<Quiz, Long> {
     Optional<Quiz> findByModule(Module module);
+    boolean existsByModule(Module module);
 }

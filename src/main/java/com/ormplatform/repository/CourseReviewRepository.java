@@ -11,4 +11,5 @@ import java.util.List;
 public interface CourseReviewRepository extends JpaRepository<CourseReview, Long> {
     List<CourseReview> findByCourse(Course course);
     List<CourseReview> findByStudent(User student);
+    boolean existsByCourseAndStudent(Course course, User student);
 }

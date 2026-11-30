@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface CourseRepository extends JpaRepository<Course, Long> {
@@ -15,9 +16,9 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     List<Course> findByTeacher(User teacher);
     List<Course> findByTitleContainingIgnoreCase(String title);
 
-    @Query("SELECT DISTINCT c FROM Course c LEFT JOIN FETCH c.modules WHERE c.id = :id")
+    @Query("SELECT DISTINCT c FROM Course c LEFT JOIN FETCH c.modules m LEFT JOIN FETCH m.lessons WHERE c.id = :id")
     Course findWithModulesAndLessons(@Param("id") Long id);
 
     @Query("SELECT DISTINCT c FROM Course c LEFT JOIN FETCH c.modules m LEFT JOIN FETCH m.quiz WHERE c.id = :id")
-    Course findWithFullStructure(@Param("id") Long id);
+    Optional<Course> findWithFullStructure(@Param("id") Long id);
 }

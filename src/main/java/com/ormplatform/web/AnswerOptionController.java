@@ -9,12 +9,10 @@ import com.ormplatform.web.dto.AnswerOptionDto;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/answer-options")
-
 public class AnswerOptionController {
 
     private final AnswerOptionRepository answerOptionRepository;
@@ -27,7 +25,6 @@ public class AnswerOptionController {
     }
 
     @PostMapping
-    @Transactional
     public ResponseEntity<AnswerOptionDto> create(@RequestBody AnswerOptionCreateRequest request) {
         Question question = questionRepository.findById(request.getQuestionId())
                 .orElseThrow(() -> new EntityNotFoundException("Вопрос не найден: id=" + request.getQuestionId()));

@@ -5,6 +5,10 @@ import com.ormplatform.service.UserService;
 import com.ormplatform.web.dto.UserDto;
 import java.util.ArrayList;
 import java.util.List;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -63,8 +67,16 @@ public class UserController {
     }
 
     public static class UserCreateRequest {
+        @NotBlank(message = "Имя пользователя не должно быть пустым")
+        @Size(max = 100, message = "Имя пользователя должно быть не более 100 символов")
         private String name;
+
+        @NotBlank(message = "Email не должен быть пустым")
+        @Email(message = "Некорректный формат email")
+        @Size(max = 255, message = "Email должен быть не более 255 символов")
         private String email;
+
+        @NotNull(message = "Роль пользователя обязательна")
         private User.Role role;
         public String getName() { return name; }
         public void setName(String name) { this.name = name; }

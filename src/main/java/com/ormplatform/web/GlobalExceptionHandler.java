@@ -4,11 +4,17 @@ import com.ormplatform.exception.EntityNotFoundException;
 import com.ormplatform.exception.DuplicateEnrollmentException;
 import com.ormplatform.exception.DuplicateSubmissionException;
 import com.ormplatform.exception.InvalidQuizAnswerException;
+import com.ormplatform.exception.EntityInUseException;
+import com.ormplatform.exception.DuplicateCourseReviewException;
+import com.ormplatform.exception.DuplicateProfileException;
+import com.ormplatform.exception.DuplicateQuizException;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -38,6 +44,42 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleDuplicateSubmission(DuplicateSubmissionException ex, WebRequest request) {
         log.warn("Duplicate submission: {}", ex.getMessage());
         return buildResponse(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateCourseReviewException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateCourseReview(DuplicateCourseReviewException ex, WebRequest request) {
+        log.warn("Duplicate course review: {}", ex.getMessage());
+        return buildResponse(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateProfileException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateProfile(DuplicateProfileException ex, WebRequest request) {
+        log.warn("Duplicate profile: {}", ex.getMessage());
+        return buildResponse(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateQuizException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateQuiz(DuplicateQuizException ex, WebRequest request) {
+        log.warn("Duplicate quiz: {}", ex.getMessage());
+        return buildResponse(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(EntityInUseException.class)
+    public ResponseEntity<ErrorResponse> handleEntityInUse(EntityInUseException ex, WebRequest request) {
+        log.warn("Entity in use: {}", ex.getMessage());
+        return buildResponse(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex, WebRequest request) {
+        log.warn("Data integrity violation: {}", ex.getMessage());
+        return buildResponse(HttpStatus.CONFLICT, "Нарушение целостности данных", request);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(HttpMessageNotReadableException ex, WebRequest request) {
+        log.warn("Http message not readable: {}", ex.getMessage());
+        return buildResponse(HttpStatus.BAD_REQUEST, "Некорректный формат запроса", request);
     }
 
     @ExceptionHandler(InvalidQuizAnswerException.class)

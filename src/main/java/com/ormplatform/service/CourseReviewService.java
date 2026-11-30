@@ -4,6 +4,7 @@ import com.ormplatform.entity.Course;
 import com.ormplatform.entity.CourseReview;
 import com.ormplatform.entity.User;
 import com.ormplatform.exception.EntityNotFoundException;
+import com.ormplatform.exception.DuplicateCourseReviewException;
 import com.ormplatform.repository.CourseRepository;
 import com.ormplatform.repository.CourseReviewRepository;
 import com.ormplatform.repository.UserRepository;
@@ -37,6 +38,10 @@ public class CourseReviewService {
                 .orElseThrow(() -> new EntityNotFoundException("Курс не найден: id=" + courseId));
         User student = userRepository.findById(studentId)
                 .orElseThrow(() -> new EntityNotFoundException("Студент не найден: id=" + studentId));
+
+        if (courseReviewRepository.existsByCourseAndStudent(course, student)) {
+            throw new DuplicateCourseReviewException("Отзыв для курса от этого студента уже существует: courseId=" + courseId + ", studentId=" + studentId);
+        }
 
         CourseReview review = CourseReview.builder()
                 .course(course)

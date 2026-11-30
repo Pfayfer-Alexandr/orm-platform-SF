@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
@@ -25,7 +26,7 @@ public class AssignmentService {
         this.lessonRepository = lessonRepository;
     }
 
-    public Iterable<Assignment> getAllAssignments() {
+    public List<Assignment> getAllAssignments() {
         return assignmentRepository.findAll();
     }
 

@@ -48,7 +48,7 @@ class LazyLoadingIntegrationTest extends AbstractIntegrationTest {
         moduleService.createModule(course.getId(), "Модуль 1", "Описание", 1);
         moduleService.createModule(course.getId(), "Модуль 2", "Описание", 2);
 
-        Course found = courseRepository.findWithFullStructure(course.getId());
+        Course found = courseRepository.findWithFullStructure(course.getId()).orElse(null);
 
         assertThat(found).isNotNull();
         assertThat(found.getModules()).hasSize(2);

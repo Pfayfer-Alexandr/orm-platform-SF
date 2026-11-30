@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
@@ -38,7 +39,7 @@ public class CourseService {
         this.userRepository = userRepository;
     }
 
-    public Iterable<Course> getAllCourses() {
+    public List<Course> getAllCourses() {
         return courseRepository.findAll();
     }
 
@@ -48,11 +49,8 @@ public class CourseService {
     }
 
     public Course getCourseWithFullStructure(Long id) {
-        Course course = courseRepository.findWithFullStructure(id);
-        if (course == null) {
-            throw new EntityNotFoundException("Курс не найден: id=" + id);
-        }
-        return course;
+        return courseRepository.findWithFullStructure(id)
+                .orElseThrow(() -> new EntityNotFoundException("Курс не найден: id=" + id));
     }
 
     @Transactional

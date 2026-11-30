@@ -59,7 +59,7 @@ public class Tag {
 
     @Override
     public int hashCode() {
-        return id != null ? id.hashCode() : 0;
+        return getClass().hashCode();
     }
 
     @Override

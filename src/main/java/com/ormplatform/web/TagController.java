@@ -13,7 +13,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/tags")
-
 public class TagController {
 
     private final TagService tagService;
@@ -24,7 +23,7 @@ public class TagController {
 
     @GetMapping
     public ResponseEntity<List<TagDto>> getAll() {
-        List<TagDto> dtos = ((List<Tag>) tagService.getAll()).stream()
+        List<TagDto> dtos = tagService.getAll().stream()
                 .map(this::toDto).collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
     }

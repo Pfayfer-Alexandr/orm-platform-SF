@@ -13,7 +13,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/categories")
-
 public class CategoryController {
 
     private final CategoryService categoryService;
@@ -24,7 +23,7 @@ public class CategoryController {
 
     @GetMapping
     public ResponseEntity<List<CategoryDto>> getAll() {
-        List<CategoryDto> dtos = ((List<Category>) categoryService.getAll()).stream()
+        List<CategoryDto> dtos = categoryService.getAll().stream()
                 .map(this::toDto).collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
     }

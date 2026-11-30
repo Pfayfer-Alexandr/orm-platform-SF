@@ -6,6 +6,10 @@ import com.ormplatform.web.dto.CourseDto;
 import com.ormplatform.web.dto.ModuleDto;
 import com.ormplatform.web.dto.QuizDto;
 import com.ormplatform.web.dto.TagDto;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -16,7 +20,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/courses")
-
 public class CourseController {
 
     private final CourseService courseService;
@@ -27,7 +30,7 @@ public class CourseController {
 
     @GetMapping
     public ResponseEntity<List<CourseDto>> getAll() {
-        List<CourseDto> courses = ((List<Course>) courseService.getAllCourses()).stream()
+        List<CourseDto> courses = courseService.getAllCourses().stream()
                 .map(this::toDto).collect(Collectors.toList());
         return ResponseEntity.ok(courses);
     }
@@ -111,9 +114,16 @@ public class CourseController {
     }
 
     public static class CourseCreateRequest {
+        @NotBlank(message = "Название курса не должно быть пустым")
+        @Size(max = 255, message = "Название курса должно быть не более 255 символов")
         private String title;
+
+        @Size(max = 1000, message = "Описание должно быть не более 1000 символов")
         private String description;
+
         private Long categoryId;
+
+        @NotNull(message = "ID преподавателя обязателен")
         private Long teacherId;
         public String getTitle() { return title; }
         public void setTitle(String title) { this.title = title; }
@@ -126,8 +136,13 @@ public class CourseController {
     }
 
     public static class CourseUpdateRequest {
+        @NotBlank(message = "Название курса не должно быть пустым")
+        @Size(max = 255, message = "Название курса должно быть не более 255 символов")
         private String title;
+
+        @Size(max = 1000, message = "Описание должно быть не более 1000 символов")
         private String description;
+
         private Long categoryId;
         public String getTitle() { return title; }
         public void setTitle(String title) { this.title = title; }

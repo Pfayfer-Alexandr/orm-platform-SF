@@ -1,6 +1,6 @@
 # orm-platform
 
-Учебный проект платформы онлайн-курсов на базе **Java 17, Spring Boot 3.x, Spring Data JPA, Hibernate, PostgreSQL** и **Maven**. Реализованы 15 JPA-сущностей, REST API, сервисный слой с бизнес-логикой, глобальная обработка исключений, валидация входящих данных и интеграционные тесты (H2 в памяти для тестов).
+Учебный проект платформы онлайн-курсов на базе Java 17, Spring Boot 3.x, Spring Data JPA, Hibernate, PostgreSQL и Maven. Реализованы 15 JPA-сущностей, REST API, сервисный слой с бизнес-логикой, глобальная обработка исключений, валидация входящих данных и 28 тестов (интеграционные тесты и юнит-тесты на Mockito).
 
 ## Стек технологий
 
@@ -9,9 +9,10 @@
 - Spring Data JPA / Hibernate
 - PostgreSQL (через Docker Compose)
 - H2 (встраиваемая БД для тестов)
+- Mockito (модульные тесты)
 - Jakarta Validation
 - Maven
-- JUnit 5 + AssertJ (интеграционные тесты)
+- JUnit 5 + AssertJ
 
 ## Архитектура и сущности
 
@@ -62,18 +63,20 @@
 ## Профили конфигурации и переменные окружения
 
 В приложении настроены следующие Spring профили:
-- **`dev`** (по умолчанию): использует PostgreSQL с параметрами из переменных окружения.
-- **`test`**: использует встраиваемую базу данных H2 в памяти (`MODE=PostgreSQL`) для автоматических тестов.
+- dev (по умолчанию): использует PostgreSQL с параметрами из переменных окружения.
+- test: использует встраиваемую базу данных H2 в памяти (`MODE=PostgreSQL`) для автоматических тестов.
 
-### Переменные окружения для подключения к БД:
+### Переменные окружения:
 - `DB_URL` (по умолчанию: `jdbc:postgresql://localhost:5432/orm_platform`)
 - `DB_USER` (по умолчанию: `orm_platform`)
 - `DB_PASSWORD` (по умолчанию: `ormplatform_pass`)
+- `SPRING_PROFILES_ACTIVE` (активация профиля, например `dev` или `test`)
 
 Активация профиля через командную строку:
 ```bash
 mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
+
 
 ## Предзаполнение данных (data.sql)
 
@@ -87,9 +90,9 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 - Тесты, вопросы, варианты ответов
 - Отзывы о курсах и теги
 
-## Запуск через Docker Compose и Docker
+## Запуск через Docker и Docker Compose
 
-1. Убедитесь, что установлены [Docker](https://www.docker.com/) и [Docker Compose](https://docs.docker.com/compose/).
+1. Убедитесь, что установлены Docker и Docker Compose.
 2. Запустите PostgreSQL через docker-compose:
 
 ```bash
@@ -100,37 +103,94 @@ docker compose up -d
 
 ```bash
 docker build -t orm-platform .
-docker run -p 8080:8080 --env DB_URL=jdbc:postgresql://host.docker.internal:5432/orm_platform orm-platform
+docker run -p 8080:8080 -e DB_URL=jdbc:postgresql://host.docker.internal:5432/orm_platform -e DB_USER=orm_platform -e DB_PASSWORD=ormplatform_pass -e SPRING_PROFILES_ACTIVE=dev orm-platform
 ```
 
 ## Эндпоинты REST API
 
 Приложение доступно на порту `8080` (базовый путь `/api`):
 
-- **Курсы**: `GET/POST/DELETE /api/courses`, `GET/POST/DELETE /api/courses/{id}/full` (полная структура курса)
-- **Модули**: `GET/POST/DELETE /api/modules`
-- **Уроки**: `GET/POST/DELETE /api/lessons`
-- **Задания**: `GET/POST/DELETE /api/assignments`
-- **Решения**: `GET/POST /api/submissions`, `PUT /api/submissions/{id}/grade`
-- **Тесты**: `GET/POST/DELETE /api/quizzes`, `POST /api/quiz-submissions`
-- **Записи**: `GET/POST/DELETE /api/enrollments`
-- **Отзывы**: `GET/POST/DELETE /api/course-reviews`
-- **Категории**: `GET/POST/DELETE /api/categories`
-- **Теги**: `GET/POST/DELETE /api/tags`
-- **Пользователи**: `GET/POST/DELETE /api/users`
-- **Профили**: `GET/POST /api/profiles`
-- **Вопросы**: `GET/POST/DELETE /api/questions`
-- **Варианты ответов**: `POST /api/answer-options`
+- Курсы:
+  - `GET /api/courses` - получить все курсы
+  - `GET /api/courses/{id}` - получить курс по ID
+  - `GET /api/courses/{id}/full` - получить полную структуру курса
+  - `POST /api/courses` - создать курс
+  - `DELETE /api/courses/{id}` - удалить курс
+- Модули:
+  - `GET /api/modules` - получить все модули
+  - `GET /api/modules/{id}` - получить модуль по ID
+  - `POST /api/modules` - создать модуль
+  - `DELETE /api/modules/{id}` - удалить модуль
+- Уроки:
+  - `GET /api/lessons` - получить все уроки
+  - `GET /api/lessons/{id}` - получить урок по ID
+  - `POST /api/lessons` - создать урок
+  - `DELETE /api/lessons/{id}` - удалить урок
+- Задания:
+  - `GET /api/assignments` - получить все задания
+  - `GET /api/assignments/{id}` - получить задание по ID
+  - `POST /api/assignments` - создать задание
+  - `DELETE /api/assignments/{id}` - удалить задание
+- Решения:
+  - `GET /api/submissions` - получить все решения
+  - `GET /api/submissions/{id}` - получить решение по ID
+  - `POST /api/submissions` - отправить решение
+  - `PUT /api/submissions/{id}/grade` - оценить решение
+- Тесты:
+  - `GET /api/quizzes` - получить все тесты
+  - `GET /api/quizzes/{id}` - получить тест по ID
+  - `POST /api/quizzes` - создать тест
+  - `DELETE /api/quizzes/{id}` - удалить тест
+  - `POST /api/quiz-submissions` - пройти тест
+- Записи:
+  - `GET /api/enrollments` - получить все записи
+  - `GET /api/enrollments/{id}` - получить запись по ID
+  - `POST /api/enrollments` - записаться на курс
+  - `DELETE /api/enrollments/{id}` - отменить запись
+- Отзывы:
+  - `GET /api/course-reviews` - получить все отзывы
+  - `GET /api/course-reviews/{id}` - получить отзыв по ID
+  - `POST /api/course-reviews` - оставить отзыв
+  - `DELETE /api/course-reviews/{id}` - удалить отзыв
+- Категории:
+  - `GET /api/categories` - получить все категории
+  - `GET /api/categories/{id}` - получить категорию по ID
+  - `POST /api/categories` - создать категорию
+  - `DELETE /api/categories/{id}` - удалить категорию
+- Теги:
+  - `GET /api/tags` - получить все теги
+  - `GET /api/tags/{id}` - получить тег по ID
+  - `POST /api/tags` - создать тег
+  - `DELETE /api/tags/{id}` - удалить тег
+- Пользователи:
+  - `GET /api/users` - получить всех пользователей
+  - `GET /api/users/{id}` - получить пользователя по ID
+  - `POST /api/users` - создать пользователя
+  - `DELETE /api/users/{id}` - удалить пользователя
+- Профили:
+  - `GET /api/profiles` - получить все профили
+  - `GET /api/profiles/{id}` - получить профиль по ID
+  - `POST /api/profiles` - создать профиль
+- Вопросы:
+  - `GET /api/questions` - получить все вопросы
+  - `GET /api/questions/{id}` - получить вопрос по ID
+  - `POST /api/questions` - создать вопрос
+  - `DELETE /api/questions/{id}` - удалить вопрос
+- Варианты ответов:
+  - `GET /api/answer-options` - получить все варианты ответов
+  - `GET /api/answer-options/{id}` - получить вариант ответа по ID
+  - `POST /api/answer-options` - создать вариант ответа
+  - `DELETE /api/answer-options/{id}` - удалить вариант ответа
 
 ## Запуск тестов
 
-Все интеграционные тесты используют профиль `test` и встраиваемую базу H2 в памяти:
+Всего реализовано 28 тестов (интеграционные тесты и юнит-тесты на Mockito), использующих профиль `test` и встраиваемую базу H2 в памяти:
 
 ```bash
 mvn test
 ```
 
-Ожидаемый результат: `BUILD SUCCESS`, все тесты успешно проходят.
+Ожидаемый результат: `BUILD SUCCESS`, все 28 тестов успешно проходят.
 
 ## Структура проекта
 
@@ -148,6 +208,6 @@ src/main/resources/
 ├── application-test.properties
 └── data.sql
 src/test/java/com/ormplatform/
-└── ...              # интеграционные тесты (@SpringBootTest + H2)
+└── ...              # интеграционные и юнит-тесты
 ```
 

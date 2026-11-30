@@ -3,6 +3,7 @@ package com.ormplatform.service;
 import com.ormplatform.entity.Module;
 import com.ormplatform.entity.Quiz;
 import com.ormplatform.exception.EntityNotFoundException;
+import com.ormplatform.exception.DuplicateQuizException;
 import com.ormplatform.repository.ModuleRepository;
 import com.ormplatform.repository.QuizRepository;
 import org.slf4j.Logger;
@@ -39,6 +40,9 @@ public class QuizService {
     public Quiz createQuiz(Long moduleId, String title, Integer timeLimitMinutes) {
         Module module = moduleRepository.findById(moduleId)
                 .orElseThrow(() -> new EntityNotFoundException("Модуль не найден: id=" + moduleId));
+        if (quizRepository.existsByModule(module)) {
+            throw new DuplicateQuizException("Тест для модуля уже существует: moduleId=" + moduleId);
+        }
         Quiz quiz = Quiz.builder()
                 .module(module)
                 .title(title)

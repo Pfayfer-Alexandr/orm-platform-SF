@@ -6,7 +6,6 @@ import com.ormplatform.web.dto.AssignmentDto;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,7 +13,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/assignments")
-
 public class AssignmentController {
 
     private final AssignmentService assignmentService;
@@ -24,21 +22,18 @@ public class AssignmentController {
     }
 
     @GetMapping
-    @Transactional(readOnly = true)
     public ResponseEntity<List<AssignmentDto>> getAll() {
-        List<AssignmentDto> dtos = ((List<Assignment>) assignmentService.getAllAssignments()).stream()
+        List<AssignmentDto> dtos = assignmentService.getAllAssignments().stream()
                 .map(this::toDto).collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
     }
 
     @GetMapping("/{id}")
-    @Transactional(readOnly = true)
     public ResponseEntity<AssignmentDto> getById(@PathVariable Long id) {
         return ResponseEntity.ok(toDto(assignmentService.getById(id)));
     }
 
     @PostMapping
-    @Transactional
     public ResponseEntity<AssignmentDto> create(@RequestBody AssignmentCreateRequest request) {
         Assignment assignment = assignmentService.createAssignment(
                 request.getLessonId(), request.getTitle(), request.getDescription(),
