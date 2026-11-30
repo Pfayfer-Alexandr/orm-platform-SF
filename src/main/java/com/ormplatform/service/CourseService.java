@@ -48,9 +48,22 @@ public class CourseService {
                 .orElseThrow(() -> new EntityNotFoundException("Курс не найден: id=" + id));
     }
 
+    @Transactional(readOnly = true)
     public Course getCourseWithFullStructure(Long id) {
-        return courseRepository.findWithFullStructure(id)
+        Course course = courseRepository.findWithModulesAndLessons(id)
                 .orElseThrow(() -> new EntityNotFoundException("Курс не найден: id=" + id));
+        if (course.getModules() != null) {
+            course.getModules().size();
+            for (com.ormplatform.entity.Module module : course.getModules()) {
+                if (module.getLessons() != null) {
+                    module.getLessons().size();
+                }
+            }
+        }
+        if (course.getTags() != null) {
+            course.getTags().size();
+        }
+        return course;
     }
 
     @Transactional

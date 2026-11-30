@@ -6,7 +6,6 @@ import com.ormplatform.web.dto.SubmissionDto;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,7 +13,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/submissions")
-
 public class SubmissionController {
 
     private final SubmissionService submissionService;
@@ -24,7 +22,6 @@ public class SubmissionController {
     }
 
     @PostMapping
-    @Transactional
     public ResponseEntity<SubmissionDto> submit(@RequestBody SubmissionSubmitRequest request) {
         Submission submission = submissionService.submit(
                 request.getAssignmentId(), request.getStudentId(), request.getContent());
@@ -32,7 +29,6 @@ public class SubmissionController {
     }
 
     @PutMapping("/{id}/grade")
-    @Transactional
     public ResponseEntity<SubmissionDto> grade(@PathVariable Long id,
                                                 @RequestBody SubmissionGradeRequest request) {
         Submission submission = submissionService.grade(id, request.getScore(), request.getFeedback());
@@ -40,7 +36,6 @@ public class SubmissionController {
     }
 
     @GetMapping("/assignments/{assignmentId}")
-    @Transactional(readOnly = true)
     public ResponseEntity<List<SubmissionDto>> getByAssignment(@PathVariable Long assignmentId) {
         List<SubmissionDto> dtos = submissionService.getByAssignment(assignmentId).stream()
                 .map(this::toDto).collect(Collectors.toList());
@@ -48,7 +43,6 @@ public class SubmissionController {
     }
 
     @GetMapping("/students/{studentId}")
-    @Transactional(readOnly = true)
     public ResponseEntity<List<SubmissionDto>> getByStudent(@PathVariable Long studentId) {
         List<SubmissionDto> dtos = submissionService.getByStudent(studentId).stream()
                 .map(this::toDto).collect(Collectors.toList());

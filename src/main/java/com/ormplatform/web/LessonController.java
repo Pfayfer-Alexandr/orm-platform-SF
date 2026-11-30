@@ -6,7 +6,6 @@ import com.ormplatform.web.dto.LessonDto;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,7 +13,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/lessons")
-
 public class LessonController {
 
     private final LessonService lessonService;
@@ -24,13 +22,11 @@ public class LessonController {
     }
 
     @GetMapping("/{id}")
-    @Transactional(readOnly = true)
     public ResponseEntity<LessonDto> getById(@PathVariable Long id) {
         return ResponseEntity.ok(toDto(lessonService.getById(id)));
     }
 
     @PostMapping
-    @Transactional
     public ResponseEntity<LessonDto> create(@RequestBody LessonCreateRequest request) {
         Lesson lesson = lessonService.createLesson(
                 request.getModuleId(), request.getTitle(), request.getContent(),

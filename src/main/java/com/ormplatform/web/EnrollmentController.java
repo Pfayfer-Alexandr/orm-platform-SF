@@ -10,7 +10,6 @@ import com.ormplatform.web.dto.UserDto;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,7 +17,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/enrollments")
-
 public class EnrollmentController {
 
     private final EnrollmentService enrollmentService;
@@ -28,7 +26,6 @@ public class EnrollmentController {
     }
 
     @PostMapping
-    @Transactional
     public ResponseEntity<EnrollmentDto> enroll(@RequestBody EnrollmentRequest request) {
         Enrollment enrollment = enrollmentService.enrollStudent(request.getCourseId(), request.getStudentId());
         return ResponseEntity.status(HttpStatus.CREATED).body(toDto(enrollment));
@@ -41,7 +38,6 @@ public class EnrollmentController {
     }
 
     @GetMapping("/courses/{courseId}/students")
-    @Transactional(readOnly = true)
     public ResponseEntity<List<UserDto>> getStudents(@PathVariable Long courseId) {
         List<UserDto> dtos = enrollmentService.getStudentsOfCourse(courseId).stream().map(this::userToDto)
                 .collect(Collectors.toList());
@@ -49,7 +45,6 @@ public class EnrollmentController {
     }
 
     @GetMapping("/students/{studentId}/courses")
-    @Transactional(readOnly = true)
     public ResponseEntity<List<CourseDto>> getCourses(@PathVariable Long studentId) {
         List<CourseDto> dtos = enrollmentService.getCoursesOfStudent(studentId).stream().map(this::courseToDto)
                 .collect(Collectors.toList());

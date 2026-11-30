@@ -6,7 +6,6 @@ import com.ormplatform.web.dto.QuizSubmissionDto;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,7 +14,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/quiz-submissions")
-
 public class QuizSubmissionController {
 
     private final QuizSubmissionService quizSubmissionService;
@@ -25,7 +23,6 @@ public class QuizSubmissionController {
     }
 
     @PostMapping
-    @Transactional
     public ResponseEntity<QuizSubmissionDto> submit(@RequestBody QuizSubmissionSubmitRequest request) {
         QuizSubmission submission = quizSubmissionService.submit(
                 request.getQuizId(), request.getStudentId(), request.getAnswers());
@@ -33,7 +30,6 @@ public class QuizSubmissionController {
     }
 
     @GetMapping("/quizzes/{quizId}")
-    @Transactional(readOnly = true)
     public ResponseEntity<List<QuizSubmissionDto>> getByQuiz(@PathVariable Long quizId) {
         List<QuizSubmissionDto> dtos = quizSubmissionService.getByQuiz(quizId).stream()
                 .map(this::toDto).collect(Collectors.toList());
@@ -41,7 +37,6 @@ public class QuizSubmissionController {
     }
 
     @GetMapping("/students/{studentId}")
-    @Transactional(readOnly = true)
     public ResponseEntity<List<QuizSubmissionDto>> getByStudent(@PathVariable Long studentId) {
         List<QuizSubmissionDto> dtos = quizSubmissionService.getByStudent(studentId).stream()
                 .map(this::toDto).collect(Collectors.toList());

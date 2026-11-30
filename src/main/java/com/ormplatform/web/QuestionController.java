@@ -6,7 +6,6 @@ import com.ormplatform.web.dto.QuestionDto;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,7 +13,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/questions")
-
 public class QuestionController {
 
     private final QuestionService questionService;
@@ -24,13 +22,11 @@ public class QuestionController {
     }
 
     @GetMapping("/{id}")
-    @Transactional(readOnly = true)
     public ResponseEntity<QuestionDto> getById(@PathVariable Long id) {
         return ResponseEntity.ok(toDto(questionService.getById(id)));
     }
 
     @GetMapping("/quizzes/{quizId}")
-    @Transactional(readOnly = true)
     public ResponseEntity<List<QuestionDto>> getByQuiz(@PathVariable Long quizId) {
         List<QuestionDto> dtos = questionService.getByQuiz(quizId).stream()
                 .map(this::toDto).collect(Collectors.toList());
@@ -38,7 +34,6 @@ public class QuestionController {
     }
 
     @PostMapping
-    @Transactional
     public ResponseEntity<QuestionDto> create(@RequestBody QuestionCreateRequest request) {
         Question question = questionService.createQuestion(
                 request.getQuizId(), request.getText(), Question.QuestionType.valueOf(request.getType()));

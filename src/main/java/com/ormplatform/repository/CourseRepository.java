@@ -16,8 +16,8 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     List<Course> findByTeacher(User teacher);
     List<Course> findByTitleContainingIgnoreCase(String title);
 
-    @Query("SELECT DISTINCT c FROM Course c LEFT JOIN FETCH c.modules m LEFT JOIN FETCH m.lessons WHERE c.id = :id")
-    Course findWithModulesAndLessons(@Param("id") Long id);
+    @Query("SELECT DISTINCT c FROM Course c LEFT JOIN FETCH c.modules m LEFT JOIN FETCH c.tags WHERE c.id = :id")
+    Optional<Course> findWithModulesAndLessons(@Param("id") Long id);
 
     @Query("SELECT DISTINCT c FROM Course c LEFT JOIN FETCH c.modules m LEFT JOIN FETCH m.quiz WHERE c.id = :id")
     Optional<Course> findWithFullStructure(@Param("id") Long id);

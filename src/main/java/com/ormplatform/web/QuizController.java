@@ -6,12 +6,10 @@ import com.ormplatform.web.dto.QuizDto;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/quizzes")
-
 public class QuizController {
 
     private final QuizService quizService;
@@ -21,19 +19,16 @@ public class QuizController {
     }
 
     @GetMapping("/{id}")
-    @Transactional(readOnly = true)
     public ResponseEntity<QuizDto> getById(@PathVariable Long id) {
         return ResponseEntity.ok(toDto(quizService.getById(id)));
     }
 
     @GetMapping("/modules/{moduleId}")
-    @Transactional(readOnly = true)
     public ResponseEntity<QuizDto> getByModule(@PathVariable Long moduleId) {
         return ResponseEntity.ok(toDto(quizService.getByModule(moduleId)));
     }
 
     @PostMapping
-    @Transactional
     public ResponseEntity<QuizDto> create(@RequestBody QuizCreateRequest request) {
         Quiz quiz = quizService.createQuiz(request.getModuleId(), request.getTitle(), request.getTimeLimitMinutes());
         return ResponseEntity.status(HttpStatus.CREATED).body(toDto(quiz));

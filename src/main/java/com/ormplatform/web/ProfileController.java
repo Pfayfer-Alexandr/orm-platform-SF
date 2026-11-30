@@ -6,12 +6,10 @@ import com.ormplatform.web.dto.ProfileDto;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/profiles")
-
 public class ProfileController {
 
     private final ProfileService profileService;
@@ -21,19 +19,16 @@ public class ProfileController {
     }
 
     @GetMapping("/{id}")
-    @Transactional(readOnly = true)
     public ResponseEntity<ProfileDto> getById(@PathVariable Long id) {
         return ResponseEntity.ok(toDto(profileService.getById(id)));
     }
 
     @GetMapping("/users/{userId}")
-    @Transactional(readOnly = true)
     public ResponseEntity<ProfileDto> getByUser(@PathVariable Long userId) {
         return ResponseEntity.ok(toDto(profileService.getByUser(userId)));
     }
 
     @PostMapping
-    @Transactional
     public ResponseEntity<ProfileDto> create(@RequestBody ProfileCreateRequest request) {
         Profile profile = profileService.createProfile(
                 request.getUserId(), request.getBio(), request.getAvatarUrl(), request.getPhone());

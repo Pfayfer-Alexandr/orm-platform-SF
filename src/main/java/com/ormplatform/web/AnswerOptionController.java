@@ -1,10 +1,7 @@
 package com.ormplatform.web;
 
 import com.ormplatform.entity.AnswerOption;
-import com.ormplatform.entity.Question;
-import com.ormplatform.exception.EntityNotFoundException;
-import com.ormplatform.repository.AnswerOptionRepository;
-import com.ormplatform.repository.QuestionRepository;
+import com.ormplatform.service.AnswerOptionService;
 import com.ormplatform.web.dto.AnswerOptionDto;
 
 import org.springframework.http.HttpStatus;
@@ -15,21 +12,16 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/answer-options")
 public class AnswerOptionController {
 
-    private final AnswerOptionRepository answerOptionRepository;
-    private final QuestionRepository questionRepository;
+    private final AnswerOptionService answerOptionService;
 
-    public AnswerOptionController(AnswerOptionRepository answerOptionRepository,
-                                  QuestionRepository questionRepository) {
-        this.answerOptionRepository = answerOptionRepository;
-        this.questionRepository = questionRepository;
+    public AnswerOptionController(AnswerOptionService answerOptionService) {
+        this.answerOptionService = answerOptionService;
     }
 
     @PostMapping
     public ResponseEntity<AnswerOptionDto> create(@RequestBody AnswerOptionCreateRequest request) {
-        Question question = questionRepository.findById(request.getQuestionId())
-                .orElseThrow(() -> new EntityNotFoundException("Вопрос не найден: id=" + request.getQuestionId()));
-        AnswerOption answerOption = new AnswerOption(question, request.getText(), request.isCorrect());
-        AnswerOption saved = answerOptionRepository.save(answerOption);
+        AnswerOption saved = answerOptionService.createAnswerOption(
+                request.getQuestionId(), request.getText(), request.isCorrect());
         AnswerOptionDto dto = new AnswerOptionDto();
         dto.setId(saved.getId());
         dto.setText(saved.getText());
@@ -50,3 +42,4 @@ public class AnswerOptionController {
         public void setCorrect(boolean correct) { isCorrect = correct; }
     }
 }
+
