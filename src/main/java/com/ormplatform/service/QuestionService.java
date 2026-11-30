@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
@@ -27,6 +28,12 @@ public class QuestionService {
     public Question getById(Long id) {
         return questionRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Вопрос не найден: id=" + id));
+    }
+
+    public List<Question> getByQuiz(Long quizId) {
+        Quiz quiz = quizRepository.findById(quizId)
+                .orElseThrow(() -> new EntityNotFoundException("Тест не найден: id=" + quizId));
+        return questionRepository.findByQuiz(quiz);
     }
 
     @Transactional
@@ -50,3 +57,4 @@ public class QuestionService {
         log.info("Удалён вопрос: id={}", id);
     }
 }
+

@@ -3,11 +3,13 @@ package com.ormplatform.web;
 import com.ormplatform.entity.Course;
 import com.ormplatform.service.CourseService;
 import com.ormplatform.web.dto.CourseDto;
+import com.ormplatform.web.dto.ModuleDto;
+import com.ormplatform.web.dto.QuizDto;
+import com.ormplatform.web.dto.TagDto;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -24,7 +26,6 @@ public class CourseController {
     }
 
     @GetMapping
-    @Transactional(readOnly = true)
     public ResponseEntity<List<CourseDto>> getAll() {
         List<CourseDto> courses = ((List<Course>) courseService.getAllCourses()).stream()
                 .map(this::toDto).collect(Collectors.toList());
@@ -32,19 +33,16 @@ public class CourseController {
     }
 
     @GetMapping("/{id}")
-    @Transactional(readOnly = true)
     public ResponseEntity<CourseDto> getById(@PathVariable Long id) {
         return ResponseEntity.ok(toDto(courseService.getCourseById(id)));
     }
 
     @GetMapping("/{id}/full")
-    @Transactional(readOnly = true)
     public ResponseEntity<CourseDto> getFullStructure(@PathVariable Long id) {
         return ResponseEntity.ok(toDto(courseService.getCourseWithFullStructure(id)));
     }
 
     @PostMapping
-    @Transactional
     public ResponseEntity<CourseDto> create(@RequestBody @Valid CourseCreateRequest request) {
         Course course = courseService.createCourse(request.getTitle(), request.getDescription(),
                 request.getCategoryId(), request.getTeacherId());
@@ -52,7 +50,6 @@ public class CourseController {
     }
 
     @PutMapping("/{id}")
-    @Transactional
     public ResponseEntity<CourseDto> update(@PathVariable Long id, @RequestBody @Valid CourseUpdateRequest request) {
         Course course = courseService.updateCourse(id, request.getTitle(), request.getDescription(), request.getCategoryId());
         return ResponseEntity.ok(toDto(course));
@@ -78,6 +75,37 @@ public class CourseController {
         if (course.getTeacher() != null) {
             dto.setTeacherId(course.getTeacher().getId());
             dto.setTeacherName(course.getTeacher().getName());
+        }
+        if (course.getModules() != null) {
+            dto.setModules(course.getModules().stream().map(module -> {
+                ModuleDto mDto = new ModuleDto();
+                mDto.setId(module.getId());
+                mDto.setTitle(module.getTitle());
+                mDto.setDescription(module.getDescription());
+                mDto.setOrderIndex(module.getOrderIndex());
+                if (module.getCourse() != null) {
+                    mDto.setCourseId(module.getCourse().getId());
+                }
+                if (module.getQuiz() != null) {
+                    QuizDto qDto = new QuizDto();
+                    qDto.setId(module.getQuiz().getId());
+                    qDto.setTitle(module.getQuiz().getTitle());
+                    qDto.setTimeLimitMinutes(module.getQuiz().getTimeLimitMinutes());
+                    if (module.getQuiz().getModule() != null) {
+                        qDto.setModuleId(module.getQuiz().getModule().getId());
+                    }
+                    mDto.setQuiz(qDto);
+                }
+                return mDto;
+            }).collect(Collectors.toList()));
+        }
+        if (course.getTags() != null) {
+            dto.setTags(course.getTags().stream().map(tag -> {
+                TagDto tDto = new TagDto();
+                tDto.setId(tag.getId());
+                tDto.setName(tag.getName());
+                return tDto;
+            }).collect(Collectors.toSet()));
         }
         return dto;
     }

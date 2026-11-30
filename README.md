@@ -59,60 +59,78 @@
 
 Все коллекции связанных объектов загружаются лениво (`FetchType.LAZY`). Для чтения полной структуры курса с модулями используется `JOIN FETCH`.
 
-## Запуск через Docker Compose
+## Профили конфигурации и переменные окружения
+
+В приложении настроены следующие Spring профили:
+- **`dev`** (по умолчанию): использует PostgreSQL с параметрами из переменных окружения.
+- **`test`**: использует встраиваемую базу данных H2 в памяти (`MODE=PostgreSQL`) для автоматических тестов.
+
+### Переменные окружения для подключения к БД:
+- `DB_URL` (по умолчанию: `jdbc:postgresql://localhost:5432/orm_platform`)
+- `DB_USER` (по умолчанию: `orm_platform`)
+- `DB_PASSWORD` (по умолчанию: `ormplatform_pass`)
+
+Активация профиля через командную строку:
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+## Предзаполнение данных (data.sql)
+
+При запуске приложения (`spring.sql.init.mode=always`) автоматически выполняется скрипт `src/main/resources/data.sql`, который наполняет базу данных демонстрационными данными:
+- Пользователи (преподаватель, студенты, админ)
+- Профили пользователей
+- Категории и курсы
+- Модули, уроки и задания
+- Записи на курсы (Enrollments)
+- Решения заданий (Submissions)
+- Тесты, вопросы, варианты ответов
+- Отзывы о курсах и теги
+
+## Запуск через Docker Compose и Docker
 
 1. Убедитесь, что установлены [Docker](https://www.docker.com/) и [Docker Compose](https://docs.docker.com/compose/).
-2. В корне проекта выполните:
+2. Запустите PostgreSQL через docker-compose:
 
 ```bash
 docker compose up -d
 ```
 
-Это запустит контейнер PostgreSQL с настройками, совпадающими с `src/main/resources/application.properties`:
-
-- Хост: `localhost`
-- Порт: `5432`
-- Имя БД: `orm_platform`
-- Логин: `ormplatform`
-- Пароль: `ormplatform_pass`
-
-## Запуск приложения (Spring Boot)
-
-После запуска базы данных соберите и запустите приложение:
+3. Сборка и запуск приложения с помощью многоэтапного (multi-stage) Dockerfile (JDK 17 сборка, JRE 17 Alpine запуск):
 
 ```bash
-mvn spring-boot:run
+docker build -t orm-platform .
+docker run -p 8080:8080 --env DB_URL=jdbc:postgresql://host.docker.internal:5432/orm_platform orm-platform
 ```
 
-Приложение будет доступно на порту `8080` (базовый путь `/api`):
+## Эндпоинты REST API
 
-- `GET/POST/DELETE /api/courses` — курсы
-- `GET/POST/DELETE /api/courses/{id}/full` — полная структура курса
-- `GET/POST/DELETE /api/modules` — модули
-- `GET/POST/DELETE /api/lessons` — уроки
-- `GET/POST/DELETE /api/assignments` — задания
-- `PUT /api/submissions/{id}/grade` — оценка решения
-- `GET/POST /api/submissions` — решения
-- `GET/POST/DELETE /api/quizzes` — тесты
-- `POST /api/quiz-submissions` — прохождение теста
-- `GET/POST/DELETE /api/enrollments` — запись на курс
-- `GET/POST/DELETE /api/course-reviews` — отзывы
-- `GET/POST/DELETE /api/categories` — категории
-- `GET/POST/DELETE /api/tags` — теги
-- `GET/POST/DELETE /api/users` — пользователи
-- `GET/POST /api/profiles` — профили
-- `GET/POST/DELETE /api/questions` — вопросы теста
-- `POST /api/answer-options` — варианты ответа
+Приложение доступно на порту `8080` (базовый путь `/api`):
+
+- **Курсы**: `GET/POST/DELETE /api/courses`, `GET/POST/DELETE /api/courses/{id}/full` (полная структура курса)
+- **Модули**: `GET/POST/DELETE /api/modules`
+- **Уроки**: `GET/POST/DELETE /api/lessons`
+- **Задания**: `GET/POST/DELETE /api/assignments`
+- **Решения**: `GET/POST /api/submissions`, `PUT /api/submissions/{id}/grade`
+- **Тесты**: `GET/POST/DELETE /api/quizzes`, `POST /api/quiz-submissions`
+- **Записи**: `GET/POST/DELETE /api/enrollments`
+- **Отзывы**: `GET/POST/DELETE /api/course-reviews`
+- **Категории**: `GET/POST/DELETE /api/categories`
+- **Теги**: `GET/POST/DELETE /api/tags`
+- **Пользователи**: `GET/POST/DELETE /api/users`
+- **Профили**: `GET/POST /api/profiles`
+- **Вопросы**: `GET/POST/DELETE /api/questions`
+- **Варианты ответов**: `POST /api/answer-options`
 
 ## Запуск тестов
 
-Все интеграционные тесты используют встраиваемую базу H2 в памяти (через `AbstractIntegrationTest`), поэтому отдельный PostgreSQL для тестов не требуется.
+Все интеграционные тесты используют профиль `test` и встраиваемую базу H2 в памяти:
 
 ```bash
 mvn test
 ```
 
-Ожидаемый результат: `BUILD SUCCESS`, все тесты проходят (зелёный прогон).
+Ожидаемый результат: `BUILD SUCCESS`, все тесты успешно проходят.
 
 ## Структура проекта
 
@@ -124,6 +142,12 @@ src/main/java/com/ormplatform/
 ├── service/         # сервисный слой с бизнес-логикой
 ├── web/             # REST-контроллеры, DTO, глобальный обработчик исключений
 └── OrmPlatformApplication.java
+src/main/resources/
+├── application.properties
+├── application-dev.properties
+├── application-test.properties
+└── data.sql
 src/test/java/com/ormplatform/
 └── ...              # интеграционные тесты (@SpringBootTest + H2)
 ```
+
