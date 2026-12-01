@@ -64,7 +64,7 @@
 
 В приложении настроены следующие Spring профили:
 - dev (по умолчанию): использует PostgreSQL с параметрами из переменных окружения.
-- test: использует встраиваемую базу данных H2 в памяти (`MODE=PostgreSQL`) для автоматических тестов.
+- test: использует встраиваемую базу данных H2 в памяти (`MODE=PostgreSQL`) для автоматических тестов, при этом инициализация `data.sql` отключена (`spring.sql.init.mode=never`), чтобы интеграционные тесты работали на чистой БД H2.
 
 ### Переменные окружения:
 - `DB_URL` (по умолчанию: `jdbc:postgresql://localhost:5432/orm_platform`)
@@ -80,7 +80,7 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 
 ## Предзаполнение данных (data.sql)
 
-При запуске приложения (`spring.sql.init.mode=always`) автоматически выполняется скрипт `src/main/resources/data.sql`, который наполняет базу данных демонстрационными данными:
+При запуске приложения в профиле `dev` или по умолчанию (`spring.sql.init.mode=always`) автоматически выполняется скрипт `src/main/resources/data.sql`, который наполняет базу данных демонстрационными данными (в профиле `test` инициализация `data.sql` отключена через `spring.sql.init.mode=never`):
 - Пользователи (преподаватель, студенты, админ)
 - Профили пользователей
 - Категории и курсы
@@ -115,43 +115,46 @@ docker run -p 8080:8080 -e DB_URL=jdbc:postgresql://host.docker.internal:5432/or
   - `GET /api/courses/{id}` - получить курс по ID
   - `GET /api/courses/{id}/full` - получить полную структуру курса
   - `POST /api/courses` - создать курс
+  - `PUT /api/courses/{id}` - обновить курс
   - `DELETE /api/courses/{id}` - удалить курс
 - Модули:
-  - `GET /api/modules` - получить все модули
   - `GET /api/modules/{id}` - получить модуль по ID
+  - `GET /api/modules/courses/{courseId}` - получить модули по курсу
   - `POST /api/modules` - создать модуль
   - `DELETE /api/modules/{id}` - удалить модуль
 - Уроки:
-  - `GET /api/lessons` - получить все уроки
   - `GET /api/lessons/{id}` - получить урок по ID
+  - `GET /api/lessons/modules/{moduleId}` - получить уроки по модулю
   - `POST /api/lessons` - создать урок
   - `DELETE /api/lessons/{id}` - удалить урок
 - Задания:
   - `GET /api/assignments` - получить все задания
   - `GET /api/assignments/{id}` - получить задание по ID
+  - `GET /api/assignments/lessons/{lessonId}` - получить задания по уроку
   - `POST /api/assignments` - создать задание
   - `DELETE /api/assignments/{id}` - удалить задание
 - Решения:
-  - `GET /api/submissions` - получить все решения
-  - `GET /api/submissions/{id}` - получить решение по ID
+  - `GET /api/submissions/assignments/{assignmentId}` - получить решения по заданию
+  - `GET /api/submissions/students/{studentId}` - получить решения по студенту
   - `POST /api/submissions` - отправить решение
   - `PUT /api/submissions/{id}/grade` - оценить решение
 - Тесты:
-  - `GET /api/quizzes` - получить все тесты
   - `GET /api/quizzes/{id}` - получить тест по ID
+  - `GET /api/quizzes/modules/{moduleId}` - получить тест по модулю
   - `POST /api/quizzes` - создать тест
   - `DELETE /api/quizzes/{id}` - удалить тест
   - `POST /api/quiz-submissions` - пройти тест
+  - `GET /api/quiz-submissions/quizzes/{quizId}` - получить прохождения тестов по тесту
+  - `GET /api/quiz-submissions/students/{studentId}` - получить прохождения тестов по студенту
 - Записи:
-  - `GET /api/enrollments` - получить все записи
-  - `GET /api/enrollments/{id}` - получить запись по ID
+  - `GET /api/enrollments/courses/{courseId}/students` - получить студентов курса
+  - `GET /api/enrollments/students/{studentId}/courses` - получить курсы студента
   - `POST /api/enrollments` - записаться на курс
-  - `DELETE /api/enrollments/{id}` - отменить запись
+  - `DELETE /api/enrollments/{courseId}/students/{studentId}` - отменить запись
 - Отзывы:
-  - `GET /api/course-reviews` - получить все отзывы
-  - `GET /api/course-reviews/{id}` - получить отзыв по ID
+  - `GET /api/course-reviews/courses/{courseId}` - получить отзывы по курсу
+  - `GET /api/course-reviews/students/{studentId}` - получить отзывы по студенту
   - `POST /api/course-reviews` - оставить отзыв
-  - `DELETE /api/course-reviews/{id}` - удалить отзыв
 - Категории:
   - `GET /api/categories` - получить все категории
   - `GET /api/categories/{id}` - получить категорию по ID
@@ -165,22 +168,20 @@ docker run -p 8080:8080 -e DB_URL=jdbc:postgresql://host.docker.internal:5432/or
 - Пользователи:
   - `GET /api/users` - получить всех пользователей
   - `GET /api/users/{id}` - получить пользователя по ID
+  - `GET /api/users/email/{email}` - получить пользователя по email
+  - `GET /api/users/role/{role}` - получить пользователей по роли
   - `POST /api/users` - создать пользователя
-  - `DELETE /api/users/{id}` - удалить пользователя
 - Профили:
-  - `GET /api/profiles` - получить все профили
   - `GET /api/profiles/{id}` - получить профиль по ID
+  - `GET /api/profiles/users/{userId}` - получить профиль по пользователю
   - `POST /api/profiles` - создать профиль
 - Вопросы:
-  - `GET /api/questions` - получить все вопросы
   - `GET /api/questions/{id}` - получить вопрос по ID
+  - `GET /api/questions/quizzes/{quizId}` - получить вопросы по тесту
   - `POST /api/questions` - создать вопрос
   - `DELETE /api/questions/{id}` - удалить вопрос
 - Варианты ответов:
-  - `GET /api/answer-options` - получить все варианты ответов
-  - `GET /api/answer-options/{id}` - получить вариант ответа по ID
   - `POST /api/answer-options` - создать вариант ответа
-  - `DELETE /api/answer-options/{id}` - удалить вариант ответа
 
 ## Запуск тестов
 
