@@ -2,6 +2,8 @@ package com.ormplatform.web;
 
 import com.ormplatform.entity.Course;
 import com.ormplatform.service.CourseService;
+import com.ormplatform.web.dto.LessonDto;
+
 import com.ormplatform.web.dto.CourseDto;
 import com.ormplatform.web.dto.ModuleDto;
 import com.ormplatform.web.dto.QuizDto;
@@ -89,6 +91,21 @@ public class CourseController {
                 if (module.getCourse() != null) {
                     mDto.setCourseId(module.getCourse().getId());
                 }
+                if (module.getLessons() != null) {
+                    mDto.setLessons(module.getLessons().stream().map(lesson -> {
+                        LessonDto lDto = new LessonDto();
+                        lDto.setId(lesson.getId());
+                        lDto.setTitle(lesson.getTitle());
+                        lDto.setContent(lesson.getContent());
+                        lDto.setVideoUrl(lesson.getVideoUrl());
+                        lDto.setOrderIndex(lesson.getOrderIndex());
+                        if (lesson.getModule() != null) {
+                            lDto.setModuleId(lesson.getModule().getId());
+                        }
+                        return lDto;
+                    }).collect(Collectors.toList()));
+                }
+
                 if (module.getQuiz() != null) {
                     QuizDto qDto = new QuizDto();
                     qDto.setId(module.getQuiz().getId());
